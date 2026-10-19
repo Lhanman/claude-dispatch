@@ -511,6 +511,10 @@ done += sum(copy(n["path"], ("kb", n["slug"]), "../../index.html") for n in note
 if notes and os.path.exists(os.path.join(root, "知识图谱.html")):
     done += copy("知识图谱.html", ("graph",), "../index.html")
 shutil.copy(os.path.join(root, "index.html"), os.path.join(out, "index.html"))
+# 站点根目录下的 .well-known（如 Tesla Fleet API 公钥）原样带上
+wk = os.path.join(root, ".well-known")
+if os.path.isdir(wk):
+    shutil.copytree(wk, os.path.join(out, ".well-known"))
 print(f"已生成 {done} 个页面（文档 {len(pages)} · 笔记 {len(notes)}）→ {out}")
 '''
 
@@ -538,9 +542,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 .github/build-site.py _site
-      - uses: actions/upload-pages-artifact@v5
+      # upload-pages-artifact 会丢掉以点开头的目录（如 /.well-known/），所以手动打包并上传
+      - run: tar --dereference --hard-dereference --directory _site -cvf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@v4
         with:
-          path: _site
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
       - id: deployment
         uses: actions/deploy-pages@v5
 """
