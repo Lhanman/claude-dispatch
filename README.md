@@ -11,7 +11,7 @@
 | L0 直做 | 一句话能说清的改动 | 直接改，跑最小验证 |
 | L1 快修 | 位置明确的 bug 或小功能，不超过 3 个文件 | 三行意图 → 修 bug 先写复现测试 → 改 → 验证 |
 | L2 标准 | 跨模块、需求有歧义、新依赖，或碰到公共接口、数据模型、并发、删除 | scout（按需）→ 最多一轮提问 → Plan 模式 → 测试先行 → 验证 → reviewer 审一次 |
-| L3 特性 | 一个会话做不完；改公共接口、持久化格式；新增完整能力 | grill-me → OpenSpec 提案 → spec-checker 查缺口 → 你审阅 → 分任务组执行，每组审一次并在 tasks.md 记进度 → Opus 终审 → 归档 |
+| L3 特性 | 一个会话做不完；改公共接口、持久化格式；新增完整能力 | grill-me → OpenSpec 提案 → spec-checker 查缺口 → 生成 HTML 审阅页 → 你审阅 → 分任务组执行，每组审一次并在 tasks.md 记进度 → Opus 终审 → 归档 |
 | L4 史诗 | 新子系统或大改造 | 先定架构决策 → 拆成多个 L3 |
 
 - 级别按**风险最高的那个信号**定，不按平均值。
@@ -219,7 +219,7 @@ hooks/            hooks.json；session-start.sh 注入规则；prompt-submit.sh 
 bin/              dispatch-verify、dispatch-kb、dispatch-pages，插件启用期间自动加入 PATH
 lib/              markdown_lite.py（笔记渲染）、kbsite.py（知识库同步、笔记页、知识图谱）
 agents/           scout、reviewer、spec-checker、builder
-skills/           setup、note、brainstorm、grill-me、grilling、spec-check、code-review、test-driven-development、systematic-debugging
+skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、code-review、test-driven-development、systematic-debugging
 ```
 
 ## 依赖
