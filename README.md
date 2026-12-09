@@ -137,6 +137,16 @@ personal_dir=~/notes-personal   # 个人笔记库目录（按主题分二级目�
 
 不配置 `personal_dir` 时，这段规则不注入会话，不占上下文。
 
+## 文档模板
+
+`dispatch:doc` 让所有项目写出来的交付文档长一个样。覆盖产品全链路的 16 类文档：产品调研、访谈纪要、需求理解、PRD、埋点调研、交互说明、技术方案、Diff 变更文档、测试报告、发布说明、使用手册、运营方案、推广方案、定价方案、销售手册、数据复盘。
+
+- **固定骨架**：一句话结论 → 文档卡（阶段、负责人、读者、状态、更新日期、上下游）→ 一张手绘图 → 正文 3–4 节（小标题写成结论句）→ 风险与待决 → 下一步（谁、何时、做什么）。
+- **默认出 HTML**：复制 `skills/doc/kit.html` 改内容。版式是「一页纸」，画风是手账彩铅，图用 rough.js 手绘，图里的字用站酷快乐体，带 16 种现成图的画法。
+- **也能出 Markdown**：`skills/doc/templates/` 下每类一份，〔方括号〕是待填内容。
+
+路由里只有一句话提到它，正文在写文档时才加载。完整样例见 https://lhanman.github.io/p/doc-templates/ 。
+
 ## 文档站（可选）
 
 把生成的 HTML 文档（包括 Artifact 页面）发布到一个静态站点，例如 GitHub Pages，积累成一套可以浏览、搜索的文档库。站点首页按 `catalog.json` 和 `kb.json` 自动生成，支持搜索、按类别和标签筛选。
@@ -252,7 +262,7 @@ hooks/            hooks.json；session-start.sh 注入规则；prompt-submit.sh 
 bin/              dispatch-verify、dispatch-kb、dispatch-pages，插件启用期间自动加入 PATH
 lib/              markdown_lite.py（笔记渲染）、kbsite.py（知识库同步、笔记页、知识图谱）
 agents/           scout、reviewer、spec-checker、builder
-skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、code-review、l3-flow、parallel、test-driven-development、systematic-debugging
+skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、doc、code-review、l3-flow、parallel、test-driven-development、systematic-debugging
 tests/            脚本和 hook 的测试：`python3 -m unittest discover -s tests`
 ```
 

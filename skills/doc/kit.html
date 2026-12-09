@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家庭共享记账有空位，值得做</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* dispatch:doc 起手页 · 全链路文档模板 v1.1：一页纸版式 + 手账彩铅画风。
+   复制这个文件，只改 <title> 和脚本里的 DOC；图从 FIG 里挑一个改，样式不要动。 */
+:root{color-scheme:light;--line:#e2d2b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#efe6d2;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;padding:clamp(12px,4vw,40px) max(4vw,12px);overflow-x:clip}
+.scroll,.fw{overflow-x:auto}
+.doc{max-width:960px;margin:0 auto}
+.foot{max-width:960px;margin:12px auto 0;font-size:13px;color:#655440}
+.paper{--pp:#fbf5e6;--pi:#33251a;--pa:#b8390a;--pm:#ffc9a0;--pl:#e2d2b0;--pmu:#655440;background-color:var(--pp);color:var(--pi)}
+.dots{background-image:radial-gradient(#e6d9bd 1px,transparent 1.3px);background-size:18px 18px}
+.doc{padding:clamp(20px,4.5vw,48px);border-radius:8px;border:1px solid var(--line);line-height:1.7}
+.doc .dt{font-size:14px;font-weight:600;color:var(--pa)}
+.doc h3{font-size:clamp(24px,3.6vw,32px);line-height:1.22;letter-spacing:-.01em;margin:4px 0 16px}
+.doc .tl{margin:0 0 18px;padding:14px 18px;border:2.5px solid var(--pi);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;max-width:820px}
+.doc .tl b{display:block;font-size:13px;color:var(--pa);margin-bottom:2px}
+.doc .tl p{margin:0;font-size:18px;line-height:1.6;font-weight:500}
+.doc .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px 20px;margin:0 0 22px;font-size:14px;padding-bottom:16px;border-bottom:1.5px dashed var(--pl)}
+.doc .meta dt{color:var(--pmu)}
+.doc .meta dd{margin:0;font-weight:500}
+.doc figure{margin:0 0 6px;padding:10px;border-radius:6px;background-image:radial-gradient(#e6d9bd 1px,transparent 1.3px);background-size:18px 18px}
+.doc .fw svg{display:block;width:100%;min-width:540px;max-width:780px;height:auto}
+.doc figcaption{font-size:14px;color:var(--pmu);margin-top:6px}
+.doc .body{max-width:820px}
+.doc .sec h4{font-size:19px;line-height:1.4;margin:26px 0 6px}
+.doc .sec p{margin:0 0 8px}
+.doc ul{margin:0;padding-left:1.2em}
+.doc li{margin:2px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:15px;margin:2px 0 6px}
+.doc th,.doc td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--pl);vertical-align:top}
+.doc th{font-weight:600;font-size:14px;color:var(--pmu)}
+.doc code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:rgba(0,0,0,.05);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.doc mark{color:inherit;background:linear-gradient(transparent 52%,var(--pm) 52%)}
+.doc .ph{color:var(--pmu)}
+.doc h4 .ph::before{content:"〔"}
+.doc h4 .ph::after{content:"〕"}
+.doc .gd{color:var(--pmu);font-size:15px}
+.doc .hint{font-size:14px;color:var(--pi);background:rgba(255,230,128,.45);padding:8px 12px;border-radius:4px;margin:-6px 0 18px;max-width:820px}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:4px;margin-right:6px;font-weight:600}
+.tag.add{background:#d3f9d8;color:#2b6a37}
+.tag.mod{background:#fff3bf;color:#7a5d00}
+.tag.del{background:#ffe3e3;color:#b02525}
+td.ok{color:#2b7a3e;font-weight:600;white-space:nowrap}
+td.no{color:#c02525;font-weight:600;white-space:nowrap}
+td.nw{white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.doc th,.doc td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<article class="doc paper" id="doc"><p>正在加载…</p></article>
+<p class="foot">按 dispatch:doc 全链路文档模板编写</p>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+{
+/* ① 内容。字段：type 文档类型 · title 标题（结论句）· tldr 一句话结论 · stage/owner/reader/status/date/up/down 文档卡
+   fig 用 FIG 里哪张图 · cap 图下说明 · secs 正文（t 结论句标题，b 正文 HTML，可用 p/ul/table/mark/code）
+   risks 风险（每条带负责人）· next 下一步 [谁, 何时, 做什么]。面向用户的文档可加 riskH/nextH 改这两节的标题。 */
+const DOC={id:'research',tab:'产品调研',type:'产品调研报告',stage:'洞察',ask:'这个市场值不值得进？',writer:'产品、市场',reader:'老板、产品负责人',
+ title:'家庭共享记账有空位，值得做',owner:'产品 · 王一',status:'待评审',date:'2026-12-09',up:'用户访谈纪要',down:'需求理解文档',
+ tldr:'主流记账 App 都能记账，但没有一款把「两个人记同一本账」做顺。建议做，先做双人账本。',
+ fig:'quad',cap:'图：竞品位置。右上角（多人协作、操作轻）还没人占。',
+ secs:[
+ {t:'情侣和新婚家庭在找一起记账的办法',b:'<p>访谈 12 对同居或新婚用户，<mark>9 对试过共享表格或群聊记账</mark>，都没坚持过两个月。原因一样：账记在两个人手里，月底要花一晚上对账。</p>'},
+ {t:'竞品的「共享」大多只是导出表格',b:'<ul><li><b>竞品 A</b>：单人记账最快，没有共享。</li><li><b>竞品 B</b>：支持多人，但要建「家庭」、设权限，共 7 步。</li><li><b>竞品 C</b>：只能导出 Excel 再发给对方。</li></ul>'},
+ {t:'机会在轻量的双人账本',b:'<p>不做大而全的家庭财务，只做一件事：两个人记在同一本账上，<mark>对方 3 秒内能看到</mark>。邀请一步完成，不设权限。</p>'}],
+ risks:['样本只有 12 对，结论偏定性，上线后要用数据验证（用研 · 赵六）','竞品 B 如果简化流程，窗口期可能只有 3–6 个月（产品 · 王一）'],
+ next:[['产品 · 王一','12 月 16 日','写需求理解文档，和老板确认范围'],['用研 · 赵六','12 月 20 日','再补 8 对访谈，覆盖二三线城市']]};
+
+/* ② 手绘图。FIG 里是 16 种现成画法（viewBox 宽 640），挑最接近的改数据和文字，或照它的写法新加一项。
+   用 D.box/D.arrow/D.text/D.circ/D.person/D.star 等，字号不小于 13，颜色只用 ST 里的。 */
+const ST={font:'"ZCOOL KuaiLe","Kaiti SC","STKaiti",cursive',fs:1.08,paper:'#fbf5e6',ink:'#33251a',acc:'#b8390a',mute:'#6b5944',fills:['#ffe680','#ffc0a8','#a8e6cf','#cdbdf7','#a5d8ff'],fillStyle:'solid',rough:1.7,bow:1.6,sw:1.8,gap:5,fw:1};
+const NS='http://www.w3.org/2000/svg';
+function mk(svg,vb){
+ const st=ST;svg.innerHTML='';svg.setAttribute('viewBox',vb);
+ const rc=rough.svg(svg);let sd=11;
+ const add=n=>{svg.appendChild(n);return n};
+ const O=x=>Object.assign({roughness:st.rough,bowing:st.bow,stroke:st.ink,strokeWidth:st.sw,fillStyle:st.fillStyle,hachureGap:st.gap,fillWeight:st.fw,seed:sd++},x||{});
+ const F=(f,o)=>Object.assign(f?{fill:f}:{},o||{});
+ const D={st,
+  rect:(x,y,w,h,f,o)=>add(rc.rectangle(x,y,w,h,O(F(f,o)))),
+  line:(x1,y1,x2,y2,o)=>add(rc.line(x1,y1,x2,y2,O(o))),
+  circ:(x,y,d,f,o)=>add(rc.circle(x,y,d,O(F(f,o)))),
+  ell:(x,y,w,h,f,o)=>add(rc.ellipse(x,y,w,h,O(F(f,o)))),
+  poly:(p,f,o)=>add(rc.polygon(p,O(F(f,o)))),
+  curve:(p,o)=>add(rc.curve(p,O(o))),
+  lp:(p,o)=>add(rc.linearPath(p,O(o))),
+  head(x,y,a,o){const L=13;D.line(x,y,x-L*Math.cos(a-.42),y-L*Math.sin(a-.42),o);D.line(x,y,x-L*Math.cos(a+.42),y-L*Math.sin(a+.42),o)},
+  arrow(x1,y1,x2,y2,o){D.line(x1,y1,x2,y2,o);D.head(x2,y2,Math.atan2(y2-y1,x2-x1),o)},
+  text(x,y,s,o){o=o||{};const L=String(s).split('\n'),z=(o.size||18)*st.fs;
+   L.forEach((ln,i)=>{const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',x);t.setAttribute('y',y+(i-(L.length-1)/2)*z*1.18+z*.36);
+    t.setAttribute('font-size',z);t.setAttribute('text-anchor',o.anchor||'middle');
+    t.setAttribute('fill',o.color||st.ink);t.setAttribute('font-family',st.font);
+    if(o.halo!==false){t.setAttribute('stroke',st.paper);t.setAttribute('stroke-width',5);t.setAttribute('paint-order','stroke');t.setAttribute('stroke-linejoin','round')}
+    t.textContent=ln;add(t)})},
+  box(x,y,w,h,label,f,o){o=o||{};D.rect(x,y,w,h,f,o.r);D.text(x+w/2,y+h/2,label,{size:o.size||17,color:o.color,halo:false})},
+  person(x,y,c){D.circ(x,y,24,c);D.line(x,y+12,x,y+48);D.line(x-17,y+27,x+17,y+27);D.line(x,y+48,x-12,y+70);D.line(x,y+48,x+12,y+70)},
+  star(cx,cy,R,r,f){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r:R;p.push([cx+k*Math.cos(a),cy+k*Math.sin(a)])}D.poly(p,f)}
+ };
+ return D;
+}
+const FIG={
+ quad:['0 0 640 330',D=>{const s=D.st,F=s.fills;
+  D.arrow(60,292,615,292);D.arrow(60,292,60,22);
+  D.text(612,316,'多人协作',{size:15,anchor:'end'});D.text(64,316,'单人',{size:15,anchor:'start'});
+  D.text(74,34,'操作轻',{size:15,anchor:'start'});D.text(74,272,'操作重',{size:15,anchor:'start'});
+  D.line(338,40,338,286,{strokeLineDash:[6,9],strokeWidth:1,stroke:s.mute});D.line(66,160,608,160,{strokeLineDash:[6,9],strokeWidth:1,stroke:s.mute});
+  [['竞品 A',175,90],['竞品 B',455,235],['竞品 C',190,225]].forEach(c=>{D.circ(c[1],c[2],30,F[4]);D.text(c[1]+24,c[2],c[0],{size:17,anchor:'start'})});
+  D.ell(498,92,210,104,null,{stroke:s.acc,strokeWidth:1.6});
+  D.star(450,92,22,9,s.acc);D.text(480,92,'轻记',{size:20,anchor:'start',color:s.acc});
+  D.text(498,162,'这里还没人',{size:15,color:s.acc});
+ }],
+ journey:['0 0 640 300',D=>{const s=D.st,F=s.fills;
+  const P=[['记一笔',80,120],['想看总账',200,138],['翻聊天记录',320,195],['对不上',440,250],['不记了',560,222]];
+  D.arrow(44,262,44,70);D.text(36,84,'开心',{size:14,anchor:'end'});D.text(36,250,'烦',{size:14,anchor:'end'});
+  D.line(50,150,620,150,{strokeLineDash:[5,8],stroke:s.mute,strokeWidth:1});
+  D.curve(P.map(p=>[p[1],p[2]]),{stroke:s.acc,strokeWidth:s.sw+.8});
+  P.forEach((p,i)=>{D.circ(p[1],p[2],16,i===3?s.acc:F[i]);D.text(p[1],286,p[0],{size:15})});
+  D.text(505,62,'「每个月对账\n都像审计」',{size:16,color:s.acc});D.arrow(480,96,446,232,{stroke:s.acc});
+ }],
+ story:['0 0 640 300',D=>{const s=D.st,F=s.fills;
+  [12,222,432].forEach(x=>D.rect(x,10,196,212));
+  D.person(70,85,F[1]);D.rect(118,118,40,36,F[0]);D.text(138,104,'¥86',{size:16});D.text(70,186,'小美',{size:14});
+  D.person(282,85,F[4]);D.rect(330,118,40,36,F[0]);D.text(350,104,'¥92',{size:16});D.text(282,40,'?',{size:30,color:s.acc});D.text(282,186,'小李',{size:14});
+  D.person(482,85,F[1]);D.person(578,85,F[4]);D.lp([[506,62],[514,50],[522,64],[530,50],[538,64],[546,50],[554,62]],{stroke:s.acc});
+  D.text(530,30,'对不上！',{size:15,color:s.acc});D.text(482,186,'小美',{size:14});D.text(578,186,'小李',{size:14});
+  D.text(110,244,'① 小美买了菜',{size:16});D.text(320,244,'② 小李又买了一遍',{size:16});D.text(530,244,'③ 月底对账吵起来',{size:16});
+  D.text(320,282,'期望：一个人记一笔，另一个人马上看到',{size:18,color:s.acc});
+ }],
+ smap:['0 0 640 272',D=>{const s=D.st,F=s.fills;
+  const C=[['建账本','起名 + 封面','默认 8 个分类','多个账本'],['邀请另一半','微信链接邀请','点开即加入','3 人以上'],['一起记账','记一笔即同步','标出谁记的','AA 分账'],['看月报','每月 1 日推送','两人合并统计','年度报告']];
+  C.forEach((c,i)=>{const x=14+i*156;D.box(x,12,140,48,c[0],F[4],{size:18});D.box(x,78,140,40,c[1],F[0],{size:15});D.box(x,128,140,40,c[2],F[0],{size:15});
+   D.box(x,214,140,40,c[3],null,{size:15,color:s.mute,r:{stroke:s.mute,strokeLineDash:[5,6]}})});
+  D.line(8,192,632,192,{strokeLineDash:[10,8],stroke:s.acc,strokeWidth:2});
+  D.text(628,180,'MVP 线：先做线上面的',{size:14,anchor:'end',color:s.acc});
+ }],
+ events:['0 0 640 290',D=>{const s=D.st,F=s.fills;
+  const R1=[['看到邀请卡','invite_card_show'],['发出邀请','invite_send'],['对方点开链接','invite_link_open']],R2=[['下载 App','app_install'],['注册','register_done'],['加入账本','ledger_join']];
+  R1.forEach((r,i)=>{const x=20+i*225;D.box(x,20,150,50,r[0],F[i%2?4:0],{size:16});D.text(x+75,90,r[1],{size:13,color:s.mute})});
+  for(let i=0;i<2;i++)D.arrow(20+i*225+156,45,20+(i+1)*225-6,45);
+  R2.forEach((r,i)=>{const x=470-i*225;D.box(x,180,150,50,r[0],F[i%2?4:0],{size:16});D.text(x+75,250,r[1],{size:13,color:s.mute})});
+  for(let i=0;i<2;i++)D.arrow(470-i*225-6,205,470-(i+1)*225+156,205);
+  D.curve([[624,50],[636,125],[624,200]]);D.head(624,202,2.1);
+  D.text(320,138,'邀请码把两个人串成一条线',{size:15,color:s.acc});
+ }],
+ screens:['0 0 640 310',D=>{const s=D.st,F=s.fills;
+  [30,250,470].forEach(x=>{D.rect(x,14,140,236);D.line(x+50,28,x+90,28)});
+  D.line(46,56,154,56,{strokeWidth:1});D.line(46,78,130,78,{strokeWidth:1});
+  D.rect(42,104,116,126,F[0]);D.text(100,130,'叫上另一半',{size:15,halo:false});D.text(100,154,'一起记',{size:15,halo:false});
+  D.rect(56,182,88,34,s.acc);D.text(100,199,'发微信邀请',{size:12,color:'#fff',halo:false});
+  D.circ(276,84,22,F[4]);D.rect(292,70,86,96,F[1]);D.text(335,96,'小美邀请你',{size:13,halo:false});D.text(335,120,'一起记账',{size:13,halo:false});D.text(335,146,'点开加入 ›',{size:12,color:s.acc,halo:false});
+  D.circ(540,110,70,F[2]);D.lp([[516,110],[533,128],[566,92]],{strokeWidth:s.sw+1.5});D.text(540,178,'已加入',{size:16});D.text(540,204,'「我们的家」',{size:14});
+  D.arrow(176,132,244,132);D.arrow(396,132,464,132);
+  D.text(100,278,'① 记满 3 笔后弹出',{size:15});D.text(320,278,'② 对方在微信点开',{size:15});D.text(540,278,'③ 直接加入',{size:15});
+ }],
+ arch:['0 0 640 300',D=>{const s=D.st,F=s.fills;
+  D.box(20,25,84,110,'小美\n手机',F[3],{size:16});D.box(20,180,84,110,'小李\n手机',F[3],{size:16});
+  D.box(150,110,110,64,'API 网关',F[4]);
+  D.box(310,110,130,64,'账本服务',F[0]);D.text(375,96,'新增',{size:14,color:s.acc});
+  D.box(495,25,125,70,'MySQL\n+ 账本表',F[2],{size:16});
+  D.box(495,198,125,64,'同步通道\nWebSocket',F[0],{size:15});D.text(557,184,'新增',{size:14,color:s.acc});
+  D.arrow(106,82,148,128);D.arrow(262,142,308,142);D.arrow(442,128,493,70);D.arrow(442,158,493,214);
+  D.arrow(493,246,108,246,{stroke:s.acc});D.text(300,230,'推给另一半',{size:14,color:s.acc});
+ }],
+ diff:['0 0 640 296',D=>{const s=D.st,F=s.fills;
+  D.text(130,24,'改之前',{size:19});D.text(470,24,'改之后',{size:19});
+  D.box(70,58,120,50,'用户',F[4]);D.box(70,200,120,50,'账单',F[2]);D.arrow(130,198,130,112);D.text(140,155,'user_id',{size:14,anchor:'start'});
+  D.arrow(222,152,292,152,{stroke:s.acc,strokeWidth:s.sw+1.5});
+  D.box(330,58,105,46,'小美',F[4],{size:16});D.box(505,58,105,46,'小李',F[4],{size:16});
+  D.box(400,132,140,50,'账本',F[0]);D.text(556,148,'新增',{size:14,color:s.acc,anchor:'start'});
+  D.box(400,226,140,50,'账单',F[2]);
+  D.arrow(470,224,470,186);D.arrow(440,132,396,108);D.arrow(500,132,544,108);D.text(482,205,'ledger_id',{size:14,anchor:'start'});
+ }],
+ grid:['0 0 640 236',D=>{const s=D.st,F=s.fills;
+  const C=[['功能',86,F[4]],['兼容',30,F[0]],['性能',10,F[2]],['迁移',18,F[3]]];let k=0;const fail=100;
+  C.forEach(c=>{for(let j=0;j<c[1];j++,k++){const x=22+(k%24)*25,y=14+Math.floor(k/24)*25;D.rect(x,y,20,20,c[2],{strokeWidth:1,roughness:1.1})}});
+  const fx=22+(fail%24)*25,fy=14+Math.floor(fail/24)*25;
+  D.rect(fx-4,fy-4,28,28,null,{stroke:s.acc,strokeWidth:2.4});D.line(fx+3,fy+3,fx+17,fy+17,{stroke:s.acc,strokeWidth:2});D.line(fx+17,fy+3,fx+3,fy+17,{stroke:s.acc,strokeWidth:2});
+  C.forEach((c,i)=>{const x=22+i*122;D.rect(x,196,18,18,c[2],{strokeWidth:1});D.text(x+26,205,c[0]+' '+c[1],{size:14,anchor:'start'})});
+  D.text(510,205,'✗ 未通过 1',{size:14,anchor:'start',color:s.acc});
+ }],
+ rollout:['0 0 640 280',D=>{const s=D.st,F=s.fills;
+  const B=[[40,'5%','2/10 03:15',28],[230,'30%','2/11 10:00',80],[420,'100%','2/12 10:00',180]];
+  D.line(20,230,620,230);
+  B.forEach((b,i)=>{D.rect(b[0],230-b[3],180,b[3],[F[4],F[0],F[2]][i]);D.text(b[0]+90,230-b[3]-18,b[1],{size:22,color:i===2?s.acc:s.ink});D.text(b[0]+90,256,b[2],{size:15})});
+  D.text(140,84,'每批观察一天\n指标正常再放下一批',{size:15,color:s.mute});
+ }],
+ steps:['0 0 640 280',D=>{const s=D.st,F=s.fills;
+  D.rect(45,15,110,190);D.circ(100,92,56,s.acc);D.line(100,74,100,110,{stroke:'#fff',strokeWidth:3});D.line(82,92,118,92,{stroke:'#fff',strokeWidth:3});D.text(100,158,'双人账本',{size:15});
+  D.rect(265,15,110,190);D.rect(277,60,86,74,F[0]);D.text(320,86,'我们的家',{size:14,halo:false});D.text(320,112,'点击加入',{size:12,color:s.acc,halo:false});
+  D.arrow(385,95,452,95,{stroke:s.acc});
+  D.person(490,62,F[1]);D.person(590,62,F[4]);D.rect(515,112,50,38,F[0]);D.text(540,131,'账本',{size:13,halo:false});
+  D.text(100,244,'① 点「+」新建',{size:16});D.text(320,244,'② 把链接发给另一半',{size:16});D.text(540,244,'③ 两人一起记',{size:16});
+ }],
+ funnel:['0 0 640 300',D=>{const s=D.st,F=s.fills;
+  const L=[['新用户',100],['记满 3 笔',62],['发出邀请',30],['对方加入',12],['30 天后还在用',9]],w=v=>170+400*v/100,cx=250,h=52,y0=16;
+  L.forEach((l,i)=>{const t=w(l[1])/2,b=(i<L.length-1?w(L[i+1][1]):w(l[1])*.86)/2,y=y0+i*h,hit=i===3;
+   D.poly([[cx-t,y],[cx+t,y],[cx+b,y+h-4],[cx-b,y+h-4]],hit?s.acc:F[[4,0,2,0,3][i]],hit?{fillStyle:'hachure',hachureGap:8,fillWeight:1.2}:{});
+   D.text(cx,y+h/2-2,l[0]+'  '+l[1],{size:16,halo:hit})});
+  D.arrow(520,150,392,190,{stroke:s.acc});D.text(540,116,'目标：12 ÷ 30 = 40%\n邀请成功率',{size:15,color:s.acc});
+ }],
+ timeline:['0 0 640 240',D=>{const s=D.st,F=s.fills;
+  D.curve([[24,120],[120,108],[220,132],[320,116],[430,130],[540,112],[612,122]]);D.head(612,122,0.1);
+  const P=[[110,'1 月 · 预热','小红书笔记 20 篇','3 万'],[320,'2/14 · 发布','B 站视频 + 商店专题','5 万'],[530,'3 月 · 持续','征集真实用户故事','0 元']];
+  P.forEach((p,i)=>{if(i===1)D.star(p[0],119,24,10,s.acc);else D.circ(p[0],119,24,F[i?2:4]);
+   D.text(p[0],70,p[1],{size:20,color:i===1?s.acc:s.ink});D.text(p[0],170,p[2],{size:15});D.text(p[0],204,p[3],{size:15,color:s.mute})});
+ }],
+ tiers:['0 0 640 300',D=>{const s=D.st,F=s.fills;
+  D.rect(50,40,240,230,F[2]);D.text(170,76,'免费',{size:24,halo:false});
+  ['双人账本','同步记账','基础月报'].forEach((t,i)=>D.text(170,130+i*40,t,{size:17,halo:false}));
+  D.rect(350,20,240,260,F[0]);D.text(470,56,'会员',{size:24,halo:false});D.text(470,90,'6 元/月 · 48 元/年',{size:15,color:s.acc,halo:false});
+  ['含免费版全部','高级月报','多个账本','导出 Excel'].forEach((t,i)=>D.text(470,134+i*36,t,{size:16,halo:false,color:i?s.ink:s.mute}));
+  D.star(584,24,18,8,s.acc);
+ }],
+ triangle:['0 0 640 300',D=>{const s=D.st,F=s.fills;
+  D.ell(120,64,170,60,F[4]);D.text(120,64,'婚庆平台',{size:17,halo:false});
+  D.ell(520,64,170,60,F[0]);D.text(520,64,'轻记',{size:19,halo:false});
+  D.ell(320,244,150,60,F[1]);D.text(320,244,'新人',{size:17,halo:false});
+  D.arrow(432,60,210,60,{stroke:s.acc});D.text(320,34,'每激活 1 个，付 5 元',{size:15,color:s.acc});
+  D.arrow(150,96,268,214);D.text(184,172,'送 3 个月会员',{size:15,anchor:'end'});
+  D.arrow(372,214,490,96);D.text(458,172,'激活账本，\n一部分续费',{size:15,anchor:'start'});
+ }],
+ line:['0 0 640 300',D=>{const s=D.st;
+  const v=[6,10,14,17,19,21,23,24,25,26,27,27,28,28,29,29,29,30,30,30,30,30,31,31,31,31,31,31,31,31];
+  const X=i=>70+i*(530/29),Y=p=>262-p*4.5;
+  D.arrow(60,262,620,262);D.arrow(60,262,60,20);
+  [0,20,40].forEach(p=>D.text(52,Y(p),p+'%',{size:14,anchor:'end'}));
+  D.text(X(0),284,'第 1 天',{size:14});D.text(X(14),284,'第 15 天',{size:14});D.text(X(29),284,'第 30 天',{size:14});
+  D.line(62,Y(40),610,Y(40),{strokeLineDash:[8,8],stroke:s.mute,strokeWidth:1.5});D.text(610,Y(40)-14,'目标 40%',{size:15,anchor:'end',color:s.mute});
+  D.lp(v.map((p,i)=>[X(i),Y(p)]),{stroke:s.acc,strokeWidth:s.sw+.8});
+  D.circ(X(29),Y(31),10,s.acc,{stroke:s.acc});D.text(X(29),Y(31)-20,'31%',{size:17,color:s.acc});
+  D.arrow(340,206,X(12)+4,Y(28)+10);D.text(350,218,'第 12 天后卡住：\n被邀请人要注册手机号',{size:15,anchor:'start'});
+ }]
+};
+
+const tbl=h=>h.replace(/<table>/g,'<div class="scroll"><table>').replace(/<\/table>/g,'</table></div>');
+const sec=(h,b)=>`<section class="sec"><h4>${h}</h4><div class="sb">${b}</div></section>`;
+const nextTbl=rows=>'<div class="scroll"><table><tr><th>谁</th><th>何时</th><th>做什么</th></tr>'+rows.map(r=>`<tr><td class="nw">${r[0]}</td><td class="nw">${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</table></div>';
+const metaHTML=m=>`<dl class="meta">${m.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
+function egHTML(d){
+ return `<header><div class="dt">${d.type}</div><h3>${d.title}</h3></header>
+ <div class="tl"><b>一句话结论</b><p>${d.tldr}</p></div>
+ ${metaHTML([['阶段',d.stage],['负责人',d.owner],['读者',d.reader],['状态',d.status],['更新',d.date],['上游 → 下游',d.up+' → '+d.down]])}
+ <figure><div class="fw"><svg role="img" aria-label="${d.cap}"></svg></div><figcaption>${d.cap}</figcaption></figure>
+ <div class="body">${d.secs.map(s=>sec(s.t,tbl(s.b))).join('')}
+ ${sec(d.riskH||'风险与待决','<ul>'+d.risks.map(r=>`<li>${r}</li>`).join('')+'</ul>')}
+ ${sec(d.nextH||'下一步',nextTbl(d.next))}</div>`;
+}
+function draw(svg,f){
+ if(!window.rough){svg.parentNode.innerHTML='<p style="padding:20px">手绘图要加载 rough.js，当前网络没加载成功。</p>';return}
+ try{f[1](mk(svg,f[0]))}catch(e){console.error(e)}
+}
+const el=document.getElementById('doc');
+el.innerHTML=egHTML(DOC);
+const go=()=>{const s=el.querySelector('svg');if(s)draw(s,FIG[DOC.fig])};
+go();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+}
+</script>
+</body>
+</html>
