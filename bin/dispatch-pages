@@ -57,8 +57,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib"))
 import kbsite  # noqa: E402
-
-CONFIG = os.environ.get("DISPATCH_CONFIG") or os.path.expanduser("~/.claude/dispatch/config")
+from config import load_config  # noqa: E402
 
 BLOCK = [
     ("本机绝对路径", r"/(?:Users|home)/[A-Za-z0-9._-]+/"),
@@ -83,18 +82,8 @@ def fail(msg, code=1):
     sys.exit(code)
 
 
-def load_config():
-    cfg = {}
-    if os.path.exists(CONFIG):
-        with open(CONFIG, encoding="utf-8") as f:
-            for line in f:
-                m = re.match(r"\s*([a-z_]+)\s*=\s*(.*?)\s*$", line)
-                if m and not line.lstrip().startswith("#"):
-                    cfg[m.group(1)] = m.group(2)
-    return cfg
-
-
-CFG = load_config()
+# 文档站不认 DISPATCH_KB_DIR / DISPATCH_PERSONAL_DIR，保持原有行为
+CFG = load_config(env_overrides=False)
 
 
 def repo_dir():
