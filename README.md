@@ -33,7 +33,7 @@
 | `dispatch:reviewer` | Sonnet；L3 终审时指定为 Opus | L2 验证通过后一次；L3 每个任务组一次、交付前终审一次。只看改动差异，只报正确性问题和遗漏的需求 |
 | `dispatch:spec-checker` | Sonnet，只读 | L3 规格交给你之前一次：站在将来实现者的角度读规格，列出开工前还得问的问题 |
 | `dispatch:builder` | Sonnet | 规格明确的机械性任务组，或 L4 的并行分支 |
-| Orca worker（可选） | 跟主会话相同，除非你点名 | 只在 Orca 里：L4 相互独立的子 L3、L3 里文件不重叠的任务组，各占一个 worktree 并行做。见下面「Orca 编排」 |
+| Orca worker（可选） | 跟主会话相同，除非你点名 | 只在 Orca 里：L4 相互独立的子 L3、L3 里文件不重叠的任务组，各占一个 worktree 并行做；L3 规格批准后的执行也交给一个 worker。见下面「Orca 编排」 |
 | 验证 | 不用模型 | `dispatch-verify` 脚本 |
 
 Sonnet、Opus 写的是别名（`sonnet`、`opus`），跟随 Claude Code 当前对应的版本，模型升级后不用改插件。
@@ -225,7 +225,7 @@ dispatch-pages kb-sync             # 全量同步：写入、更新、下线，�
 | 是什么 | 主会话里的一次调用，当轮返回 | 独立会话，独立 worktree，异步汇报 |
 | 适合 | 只读检索、规格检查、审查、机械性的小任务组 | 要写不少代码、彼此独立、值得各占一个分支的工作 |
 | 代价 | 一次调用的 token | 十几秒启动 + 一份完整上下文 + 一次合并 |
-| 什么时候用 | L2 以上按流程用 | L4 的独立子 L3；L3 里文件不重叠的任务组；你点名要另一种 agent（如 Codex）时 |
+| 什么时候用 | L2 以上按流程用 | L4 的独立子 L3；L3 里文件不重叠的任务组；L3 规格批准后的执行；你点名要另一种 agent（如 Codex）时 |
 
 **流程**（细则在 `dispatch:parallel`）：
 
@@ -237,13 +237,15 @@ dispatch-pages kb-sync             # 全量同步：写入、更新、下线，�
 
 **文档多一个出口**：在 Orca 里执行 `dispatch-pages publish` 时，文档照常发到文档站，同时把同一份文件发成 Orca 产物（`orca artifacts`），输出里两个链接都有。两个出口共用一次敏感检查，检查没过就都不发；同一篇再次发布是更新同一个产物，`remove` 时一并删除。Orca 产物这一步失败只提示，不影响文档站。产物链接有有效期（实测是最后一次更新后 30 天），长期保存仍以文档站为准。不想要这个出口，在配置里写 `orca_artifacts=off`。知识库笔记的同步（`kb-sync`）不走这个出口。
 
+**L3 的交接**：L3 的规格批准后，原来要你 `/clear` 再回来执行，好让执行从干净的上下文开始。在 Orca 里改成派一个 worker 在新的子 worktree 里执行整个变更，主会话留着讨论时的结论，等它回来做合并、终审和归档。想留在当前会话做，说一声就仍然走 `/clear`。
+
 L3 的规格审阅页在 Orca 聊天里直接显示在回复中，不再另开浏览器。
 
 主会话始终是协调者：定级、规格、和你确认、合并、验证、审查、写知识库和发文档站都不外包。被派出的 worker 也会加载 dispatch，但规则要求它不重新定级、不碰知识库和文档站、不再往下派，有歧义就回头问协调者。
 
 ## 常驻开销
 
-每个会话固定增加的上下文：`ROUTER.md` 全文（配置了知识库时再加 `KB.md` 约 250 token，配置了个人笔记库再加 `PERSONAL.md` 约 250 token，配置了文档站再加 `PAGES.md` 约 100 token，在 Orca 里再加 `ORCA.md` 约 500 token；全开约 2.9k，不在 Orca 里约 2.4k），加上各 skill 和 agent 的一行描述。查看实测值：
+每个会话固定增加的上下文：`ROUTER.md` 全文（约 1.7k token；配置了知识库时再加 `KB.md` 约 500，配置了个人笔记库再加 `PERSONAL.md` 约 500，配置了文档站再加 `PAGES.md` 约 400，在 Orca 里再加 `ORCA.md` 约 700；全开约 3.9k，不在 Orca 里约 3.1k。这些数是按实测比例换算的：开、关 `ORCA.md` 各跑一次最小会话，输入相差 717 token），加上各 skill 和 agent 的一行描述。查看实测值：
 
 ```bash
 claude plugin details dispatch
@@ -258,7 +260,7 @@ skill 的正文只在被调用时才加载。没有 `#L` 标记时，hook 不输
 router/           ROUTER.md 路由规则；KB.md、PERSONAL.md、PAGES.md 知识库、个人笔记库和文档站规则（配置了才注入）；ORCA.md 编排规则（在 Orca 里才注入）
 hooks/            hooks.json；session-start.sh 注入规则；prompt-submit.sh 识别 #L0–#L4；Artifact 发布后提示同步到文档站
 bin/              dispatch-verify、dispatch-kb、dispatch-pages，插件启用期间自动加入 PATH
-lib/              markdown_lite.py（笔记渲染）、kbsite.py（知识库同步、笔记页、知识图谱）
+lib/              config.py（读配置）、markdown_lite.py（笔记渲染）、kbsite.py（知识库同步、笔记页、知识图谱）；dispatch-pages 的四个模块：pages_check.py（敏感检查）、pages_site.py（页面落位、目录、首页）、pages_git.py（提交和推送）、orca_outlet.py（Orca 产物出口）
 agents/           scout、reviewer、spec-checker、builder
 skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、doc、code-review、l3-flow、parallel、test-driven-development、systematic-debugging
 tests/            脚本和 hook 的测试：`python3 -m unittest discover -s tests`
