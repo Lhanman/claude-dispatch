@@ -82,14 +82,11 @@ class PromptSubmitTest(HookCase):
                 self.assertEqual(r.returncode, 0)
                 self.assertEqual(r.stdout, "")
 
-    def test_marker_sets_level_and_logs_it(self):
+    def test_marker_sets_level_without_creating_log(self):
         r = self.submit("#L1 修一下分页越界")
         self.assertIn("〔L1 · 用户指定〕", r.stdout)
         log = os.path.join(self.home, ".claude", "dispatch", "overrides.log")
-        with open(log, encoding="utf-8") as f:
-            cols = f.read().rstrip("\n").split("\t")
-        self.assertEqual(cols[1], "L1")
-        self.assertEqual(cols[3], "")
+        self.assertFalse(os.path.exists(log))
 
     def test_second_marker_in_same_session_is_reported_as_change(self):
         self.submit("#L1 修一下分页越界")
