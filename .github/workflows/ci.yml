@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Shell 语法检查
+        run: |
+          for f in hooks/*.sh bin/dispatch-verify; do
+            echo "bash -n $f"
+            bash -n "$f" || exit 1
+          done
+      - name: 单元测试
+        run: python3 -m unittest discover -s tests
