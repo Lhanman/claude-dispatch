@@ -38,6 +38,15 @@ class SessionStartTest(HookCase):
         self.assertNotIn("## Orca 编排", r.stdout)
         self.assertNotIn("## 知识库", r.stdout)
 
+    def test_router_stays_small_and_points_to_l3_flow(self):
+        """ROUTER.md 每个会话都加载：L3/L4 的细则放在 skill 里，这里只留骨架。"""
+        with open(os.path.join(ROOT, "router", "ROUTER.md"), encoding="utf-8") as f:
+            router = f.read()
+        self.assertLessEqual(len(router.encode("utf-8")), 4500)
+        self.assertIn("dispatch:l3-flow", router)
+        self.assertIn("tasks.md", router)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "skills", "l3-flow", "SKILL.md")))
+
     def test_inside_orca_orchestration_rules_are_appended(self):
         for var in ("ORCA_CLI_COMMAND", "ORCA_AGENT_SESSION_ID", "ORCA_TERMINAL_HANDLE"):
             with self.subTest(var=var):

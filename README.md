@@ -18,7 +18,7 @@
 - L1 起，回复第一行会写判定和依据，例如 `〔L2 · 新增依赖 + 跨两个模块〕`。L0 和非开发类请求（问答、调研、写文档、脑暴）不写判定行。
 - 要脑暴时说「脑暴一下……」或执行 `/dispatch:brainstorm`：先框定问题，发散 8–12 个不同角度的想法，归成 3–4 个方向对比价值、成本和风险，再收敛到 1–2 个推荐方向；要落地就转入对应级别的流程，要留存就写成笔记或 HTML 文档。
 - L0–L2 判定后直接执行；L3 以上先征得你同意。
-- 执行中发现任务变大或变小，会升级或降级，并说明原因。完整规则见 [`router/ROUTER.md`](router/ROUTER.md)。
+- 执行中发现任务变大或变小，会升级或降级，并说明原因。完整规则见 [`router/ROUTER.md`](router/ROUTER.md)；L3、L4 的细则在 [`skills/l3-flow/SKILL.md`](skills/l3-flow/SKILL.md)，定为 L3 以上、你同意开工时才加载。
 
 **手动指定级别**：在消息里任意位置写 `#L0`–`#L4`，例如 `#L1 修一下分页越界`。你指定的级别是下限：不会降到它以下；执行中出现升级信号时，会先停下说明原因和建议级别，你回复 `#L3` 这样的标记确认后才升级，判定行写成 `〔L1→L3 · 用户确认〕`。
 
@@ -31,16 +31,18 @@
 | 角色 | 模型 | 什么时候用 |
 |---|---|---|
 | 主会话 | 由你的设置决定 | 所有任务 |
-| `dispatch:scout` | Haiku 5.5，只读，不加载 CLAUDE.md | 要读 5 个以上文件，或进入不熟悉的区域 |
-| `dispatch:reviewer` | Sonnet 5；L3 终审时指定为 Opus 5 | L2 验证通过后一次；L3 每个任务组一次、交付前终审一次。只看改动差异，只报正确性问题和遗漏的需求 |
-| `dispatch:spec-checker` | Sonnet 5，只读 | L3 规格交给你之前一次：站在将来实现者的角度读规格，列出开工前还得问的问题 |
-| `dispatch:builder` | Sonnet 5 | 规格明确的机械性任务组，或 L4 的并行分支 |
+| `dispatch:scout` | Haiku（固定为 `claude-haiku-5-5`），只读，不加载 CLAUDE.md | 要读 5 个以上文件，或进入不熟悉的区域 |
+| `dispatch:reviewer` | Sonnet；L3 终审时指定为 Opus | L2 验证通过后一次；L3 每个任务组一次、交付前终审一次。只看改动差异，只报正确性问题和遗漏的需求 |
+| `dispatch:spec-checker` | Sonnet，只读 | L3 规格交给你之前一次：站在将来实现者的角度读规格，列出开工前还得问的问题 |
+| `dispatch:builder` | Sonnet | 规格明确的机械性任务组，或 L4 的并行分支 |
 | Orca worker（可选） | 跟主会话相同，除非你点名 | 只在 Orca 里：L4 相互独立的子 L3、L3 里文件不重叠的任务组，各占一个 worktree 并行做。见下面「Orca 编排」 |
 | 验证 | 不用模型 | `dispatch-verify` 脚本 |
 
+Sonnet、Opus 写的是别名（`sonnet`、`opus`），跟随 Claude Code 当前对应的版本，模型升级后不用改插件。
+
 `dispatch-verify <命令>` 执行验证命令，把完整日志写入临时文件，只回显退出码、报错行和末尾几行。构建和测试的长输出不进入上下文。命令里要用 `&&`、管道或重定向时，把整条命令放进一对引号。
 
-各模型方案的相对消耗（用 API 价格作权重估算，只用于比较高低）：
+各模型方案的相对消耗（2026 年 9 月按当时的模型和 API 价格估算，之后模型已经更新，没有重算；只用来比较高低）：
 
 | 主会话 | 子 agent | 相对消耗 |
 |---|---|---|
@@ -51,7 +53,7 @@
 
 ### 建议的全局设置（可选，插件不会替你改）
 
-- 主会话模型和 thinking 强度是最大的消耗来源，用 `/model` 和 `/effort` 调整。Pro 订阅的官方默认模型是 Sonnet 5。
+- 主会话模型和 thinking 强度是最大的消耗来源，用 `/model` 和 `/effort` 调整。Pro 订阅的官方默认模型是 Sonnet。
 - 主会话用 Sonnet 时，L3 规划前可以切到 `/model opusplan`：规划用 Opus，执行用 Sonnet。
 - 在 `~/.claude/settings.json` 的 `env` 里加 `"CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"`。Claude Code 内置的 Explore、Plan 等 agent 默认继承主模型，加了这一条，即使主会话用 Opus 或 Fable，它们也不会跟着变贵。本插件的 agent 在各自文件里写明了模型，优先级更高，不受影响。
 - 不要同时启用另一套"每个任务都强制走流程"的插件（例如 superpowers）。两套路由规则同时运行会互相冲突，也会重复占用上下文。
@@ -233,7 +235,7 @@ L3 的规格审阅页在 Orca 聊天里直接显示在回复中，不再另开�
 
 ## 常驻开销
 
-每个会话固定增加的上下文：`ROUTER.md` 全文（配置了知识库时再加 `KB.md` 约 250 token，配置了个人笔记库再加 `PERSONAL.md` 约 250 token，配置了文档站再加 `PAGES.md` 约 100 token，在 Orca 里再加 `ORCA.md` 约 500 token；合计约 3k），加上各 skill 和 agent 的一行描述。查看实测值：
+每个会话固定增加的上下文：`ROUTER.md` 全文（配置了知识库时再加 `KB.md` 约 250 token，配置了个人笔记库再加 `PERSONAL.md` 约 250 token，配置了文档站再加 `PAGES.md` 约 100 token，在 Orca 里再加 `ORCA.md` 约 500 token；全开约 2.9k，不在 Orca 里约 2.4k），加上各 skill 和 agent 的一行描述。查看实测值：
 
 ```bash
 claude plugin details dispatch
@@ -250,7 +252,7 @@ hooks/            hooks.json；session-start.sh 注入规则；prompt-submit.sh 
 bin/              dispatch-verify、dispatch-kb、dispatch-pages，插件启用期间自动加入 PATH
 lib/              markdown_lite.py（笔记渲染）、kbsite.py（知识库同步、笔记页、知识图谱）
 agents/           scout、reviewer、spec-checker、builder
-skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、code-review、parallel、test-driven-development、systematic-debugging
+skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、code-review、l3-flow、parallel、test-driven-development、systematic-debugging
 tests/            脚本和 hook 的测试：`python3 -m unittest discover -s tests`
 ```
 

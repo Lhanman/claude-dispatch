@@ -15,8 +15,8 @@ L1 起，回复第一行写判定：`〔L2 · 依据〕`。L0–L2 判定后直�
 - **L0**：直接改，跑最小验证。
 - **L1**：先写三行意图（目标 / 不做什么 / 验收标准）。修 bug 先写能复现的测试；原因不明时用 `dispatch:systematic-debugging`。
 - **L2**：范围不清先派 scout → 有未决问题则 `dispatch:grilling` 最多一轮 → Plan 模式出方案 → 按 `dispatch:test-driven-development` 实现 → 验证通过后按 `dispatch:code-review` 派 reviewer 审一次。方案开头先用两三句大白话写清要解决什么、打算怎么做、代价或风险是什么，不懂代码的人也能看懂；往下写决策，不抄完整代码：测试写名字和断言，代码步骤写文件和签名，验证步骤写命令和预期输出；末尾列「审查重点」，至多 5 条需求隐含、却没有测试覆盖的输入或失败模式，审查时原文交给 reviewer。
-- **L3**：`/dispatch:grill-me` → `/opsx:propose`（proposal.md 开头同样先写这段大白话摘要）→ `dispatch:spec-check`（派 spec-checker 读规格，补缺口）→ `dispatch:spec-page`（生成 HTML 审阅页，用大白话和示意图讲改动与影响范围）→ 用户审规格 → `/clear` → `/opsx:apply` 按任务组执行，每组做完按 `dispatch:code-review` 审一次，通过后先提交该组代码，再在 tasks.md 勾掉该组，注明提交 SHA、审查结论和中途的裁决，勾选单独提交一次（规格同样列「审查重点」，随任务组交给 reviewer）；`/clear` 或压缩后先读 tasks.md 恢复进度，已勾掉的组不重做 → reviewer 终审一次（调用时指定 `model: opus`）→ `/opsx:verify` → `/opsx:archive`。项目没有 `openspec/` 时，建议运行 `/dispatch:setup`，或把方案写到 `docs/plans/`，进度同样记在方案里的任务清单上。
-- **L4**：`/opsx:explore` 定决策 → 拆成多个 L3 逐个走。真正独立的部分才并行，最多 3 路，需要 git worktree。
+- **L3**：用户同意后先加载 `dispatch:l3-flow`，照它走完：拷问 → 规格 → 规格检查 → 审阅页 → 用户审 → 分任务组执行，逐组审查并在 tasks.md 记账 → 终审 → 归档。`/clear` 或压缩之后要继续时，也先加载它，再读 tasks.md 恢复进度。
+- **L4**：`/opsx:explore` 定决策 → 拆成多个 L3，每个按 `dispatch:l3-flow` 走。
 - **界面改动**：L2、L3 改到前端界面时，在 `dispatch:code-review` 之外，再用 `impeccable`（已安装时）对改动的页面跑一次 `audit`：只修 P0/P1，不重新设计，修完不复审。
 
 ## 升降级
