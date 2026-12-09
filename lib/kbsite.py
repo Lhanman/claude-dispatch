@@ -88,7 +88,8 @@ class Note:
     def __init__(self, kb_root, src):
         self.src = src                                   # 相对知识库根目录的路径
         self.path_no_ext = os.path.splitext(src)[0]
-        raw = open(os.path.join(kb_root, src), encoding="utf-8-sig", errors="replace").read()
+        with open(os.path.join(kb_root, src), encoding="utf-8-sig", errors="replace") as f:
+            raw = f.read()
         self.raw = raw
         self.meta, body = parse_front(raw)
         parts = src.split(os.sep)

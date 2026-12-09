@@ -4,7 +4,7 @@
 #
 # 用法：dispatch-verify <命令...>
 #   dispatch-verify npm test
-#   dispatch-verify "make lint && make test"
+#   dispatch-verify "make lint && make test"   （要用 &&、管道、重定向时，整条命令放进一对引号）
 # 环境变量：
 #   DISPATCH_VERIFY_TAIL   失败时回显末尾多少行（默认 40；通过时固定只回显 8 行）
 #   DISPATCH_VERIFY_ERRORS 最多回显多少条报错行（默认 30）
@@ -21,8 +21,16 @@ log_dir="${tmp%/}/dispatch-verify"
 mkdir -p "$log_dir"
 log="$log_dir/$(date '+%Y%m%d-%H%M%S')-$$.log"
 
+# 只有一个参数时，它是一整条 shell 命令（可以带 &&、管道）；多个参数时逐个加引号，
+# 保住参数边界，否则带空格或括号的参数会被 shell 重新拆开。
+if [ "$#" -eq 1 ]; then
+  cmd="$1"
+else
+  cmd="$(printf '%q ' "$@")"
+fi
+
 start=$(date +%s)
-bash -c "$*" >"$log" 2>&1
+bash -c "$cmd" >"$log" 2>&1
 code=$?
 secs=$(( $(date +%s) - start ))
 lines=$(wc -l <"$log" | tr -d ' ')

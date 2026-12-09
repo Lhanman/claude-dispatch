@@ -16,6 +16,7 @@ description: 规格交给用户审阅时，另做一份自包含的 HTML 审阅�
 - 有 OpenSpec：`openspec/changes/<名字>/review.html`，跟规格放在一起，归档时一起走。
 - 没有 OpenSpec：放在方案旁边，`docs/plans/<方案名>.review.html`。
 - 生成后用系统命令在浏览器里打开（macOS `open`，Linux `xdg-open`，Windows `start`），回复里给出文件路径。能发私有 Artifact 的环境也可以发一份，但**不要**发到公开文档站：这是审阅草稿，不是定稿文档，除非用户要求。
+- 在 Orca 聊天里（环境变量 `ORCA_CHAT_SCRATCH_DIR` 非空）：不开系统浏览器，改成把页面直接显示在回复里。先加载 `orca-chat-visuals` skill，把页面复制一份到那个目录，按它的要求调整后内嵌显示（外层不留边距、不限宽、不用 `100vh`，不超过 512 KB）；规格目录里那份照旧保留，它才是归档的版本。用户要把审阅页转给别人看时，先 `dispatch-pages check <文件>`，通过后 `orca artifacts share <文件>`，回复里给出链接和有效期。
 
 ## 页面里有什么
 
@@ -42,7 +43,7 @@ description: 规格交给用户审阅时，另做一份自包含的 HTML 审阅�
 ## 页面技术要求
 
 - 单个 HTML 文件，样式和 SVG 全部内联，不依赖外部脚本和字体，离线打开也完整。
-- 颜色定义成 `:root` 变量，用 `prefers-color-scheme` 适配深色模式。
+- 颜色定义成 `:root` 变量，用 `prefers-color-scheme` 适配深色模式。变量名加自己的前缀（如 `--sp-bg`），不要和宿主的主题变量（`--background`、`--foreground`、`--border` 这类）重名，否则内嵌显示时会盖掉宿主的主题。
 - 手机宽度下不横向滚动；表格过宽时只让表格自己滚动。
 - 页头写变更名称和生成时间。
 

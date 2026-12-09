@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# SessionStart：注入路由规则；配置了知识库、个人笔记库、文档站时，再追加对应的规则。
-# 没配置（或没有 python3）时只输出 ROUTER.md，不多占上下文。
+# SessionStart：注入路由规则；配置了知识库、个人笔记库、文档站，或运行在 Orca 里时，再追加对应的规则。
+# 都不满足（或没有 python3 且不在 Orca 里）时只输出 ROUTER.md，不多占上下文。
 
 root="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cat "$root/router/ROUTER.md"
@@ -20,5 +20,9 @@ if pd="$("$root/bin/dispatch-kb" personal-path 2>/dev/null)" && [ -n "$pd" ]; th
 fi
 if url="$("$root/bin/dispatch-pages" url 2>/dev/null)" && [ -n "$url" ]; then
   echo; render "$root/router/PAGES.md" PAGES_URL "$url"
+fi
+# 在 Orca 里（协调者和被派出的 worker 都算）才注入编排规则；DISPATCH_ORCA=off 可以关掉。
+if [ -n "${ORCA_CLI_COMMAND:-}${ORCA_AGENT_SESSION_ID:-}${ORCA_TERMINAL_HANDLE:-}" ] && [ "${DISPATCH_ORCA:-}" != "off" ]; then
+  echo; cat "$root/router/ORCA.md"
 fi
 exit 0

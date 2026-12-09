@@ -12,7 +12,7 @@
 | L1 快修 | 位置明确的 bug 或小功能，不超过 3 个文件 | 三行意图 → 修 bug 先写复现测试 → 改 → 验证 |
 | L2 标准 | 跨模块、需求有歧义、新依赖，或碰到公共接口、数据模型、并发、删除 | scout（按需）→ 最多一轮提问 → Plan 模式 → 测试先行 → 验证 → reviewer 审一次 |
 | L3 特性 | 一个会话做不完；改公共接口、持久化格式；新增完整能力 | grill-me → OpenSpec 提案 → spec-checker 查缺口 → 生成 HTML 审阅页 → 你审阅 → 分任务组执行，每组审一次并在 tasks.md 记进度 → Opus 终审 → 归档 |
-| L4 史诗 | 新子系统或大改造 | 先定架构决策 → 拆成多个 L3 |
+| L4 史诗 | 新子系统或大改造 | 先定架构决策 → 拆成多个 L3；在 Orca 里，相互独立的子 L3 派给 worker 并行做 |
 
 - 级别按**风险最高的那个信号**定，不按平均值。
 - L1 起，回复第一行会写判定和依据，例如 `〔L2 · 新增依赖 + 跨两个模块〕`。L0 和非开发类请求（问答、调研、写文档、脑暴）不写判定行。
@@ -35,9 +35,10 @@
 | `dispatch:reviewer` | Sonnet 5；L3 终审时指定为 Opus 5 | L2 验证通过后一次；L3 每个任务组一次、交付前终审一次。只看改动差异，只报正确性问题和遗漏的需求 |
 | `dispatch:spec-checker` | Sonnet 5，只读 | L3 规格交给你之前一次：站在将来实现者的角度读规格，列出开工前还得问的问题 |
 | `dispatch:builder` | Sonnet 5 | 规格明确的机械性任务组，或 L4 的并行分支 |
+| Orca worker（可选） | 跟主会话相同，除非你点名 | 只在 Orca 里：L4 相互独立的子 L3、L3 里文件不重叠的任务组，各占一个 worktree 并行做。见下面「Orca 编排」 |
 | 验证 | 不用模型 | `dispatch-verify` 脚本 |
 
-`dispatch-verify <命令>` 执行验证命令，把完整日志写入临时文件，只回显退出码、报错行和末尾几行。构建和测试的长输出不进入上下文。
+`dispatch-verify <命令>` 执行验证命令，把完整日志写入临时文件，只回显退出码、报错行和末尾几行。构建和测试的长输出不进入上下文。命令里要用 `&&`、管道或重定向时，把整条命令放进一对引号。
 
 各模型方案的相对消耗（用 API 价格作权重估算，只用于比较高低）：
 
@@ -147,6 +148,7 @@ pages_title=我的文档               # 目录页标题
 pages_deny=公司名,内部项目名         # 发布前拦截的敏感词
 pages_docs_dir=文档                # 文档根目录（可选，默认「文档」）
 pages_misc=其他                    # 没有项目时放的目录（可选，默认「其他」）
+orca_artifacts=off                # 在 Orca 里也不发 Orca 产物（可选，默认发）
 ```
 
 **发布**：
@@ -200,9 +202,38 @@ dispatch-pages kb-sync             # 全量同步：写入、更新、下线，�
 
 > **下线只是从当前版本移除。**站点仓库是公开的 git 仓库，曾经公开过的内容在历史提交里仍然翻得到；真要彻底抹掉得重写历史再强推。所以把一个目录加进 `kb_public` 之前，先确认里面的每一篇都可以公开。
 
+## Orca 编排（可选）
+
+在 Orca 里使用时，dispatch 会多出一层并行能力：把相互独立的工作派给 Orca worker。每个 worker 是一个完整的会话，有自己的 git worktree，做完由 Orca 把结果送回主会话。不在 Orca 里时，这部分规则不注入，流程和原来一样。
+
+**不用配置**。hook 看到 Orca 的环境变量（`ORCA_CLI_COMMAND` 等）就追加 `router/ORCA.md`；想关掉，在环境里设 `DISPATCH_ORCA=off`（编排规则和下面的产物出口一起关）。Orca 命令本身由 Orca 自带的 `orchestration` skill 负责，dispatch 只规定什么时候派、派之前和收回来之后要做什么。
+
+**两种并行手段怎么分工**：
+
+| | 进程内子 agent（scout、reviewer、spec-checker、builder） | Orca worker |
+|---|---|---|
+| 是什么 | 主会话里的一次调用，当轮返回 | 独立会话，独立 worktree，异步汇报 |
+| 适合 | 只读检索、规格检查、审查、机械性的小任务组 | 要写不少代码、彼此独立、值得各占一个分支的工作 |
+| 代价 | 一次调用的 token | 十几秒启动 + 一份完整上下文 + 一次合并 |
+| 什么时候用 | L2 以上按流程用 | L4 的独立子 L3；L3 里文件不重叠的任务组；你点名要另一种 agent（如 Codex）时 |
+
+**流程**（细则在 `dispatch:parallel`）：
+
+1. 先证明独立：列出每一路会改的文件，有交集的不并行；共用的接口先写进规格。
+2. 规格提交、工作区干净之后才派，同时最多 3 路，每路一个子 worktree。
+3. 派出后在 tasks.md 记下 dispatch 编号，主会话结束这一轮；worker 提问或做完时 Orca 会叫醒它。
+4. 逐路收口：合并 → 合并后重新验证 → reviewer 审这一路的差异 → 勾 tasks.md。
+5. 全部合完再跑完整验证和终审。清理 worktree 之前会先问你。
+
+**文档多一个出口**：在 Orca 里执行 `dispatch-pages publish` 时，文档照常发到文档站，同时把同一份文件发成 Orca 产物（`orca artifacts`），输出里两个链接都有。两个出口共用一次敏感检查，检查没过就都不发；同一篇再次发布是更新同一个产物，`remove` 时一并删除。Orca 产物这一步失败只提示，不影响文档站。产物链接有有效期（实测是最后一次更新后 30 天），长期保存仍以文档站为准。不想要这个出口，在配置里写 `orca_artifacts=off`。知识库笔记的同步（`kb-sync`）不走这个出口。
+
+L3 的规格审阅页在 Orca 聊天里直接显示在回复中，不再另开浏览器。
+
+主会话始终是协调者：定级、规格、和你确认、合并、验证、审查、写知识库和发文档站都不外包。被派出的 worker 也会加载 dispatch，但规则要求它不重新定级、不碰知识库和文档站、不再往下派，有歧义就回头问协调者。
+
 ## 常驻开销
 
-每个会话固定增加的上下文：`ROUTER.md` 全文（配置了知识库时再加 `KB.md` 约 250 token，配置了个人笔记库再加 `PERSONAL.md` 约 250 token，配置了文档站再加 `PAGES.md` 约 100 token；合计约 2.6k），加上各 skill 和 agent 的一行描述。查看实测值：
+每个会话固定增加的上下文：`ROUTER.md` 全文（配置了知识库时再加 `KB.md` 约 250 token，配置了个人笔记库再加 `PERSONAL.md` 约 250 token，配置了文档站再加 `PAGES.md` 约 100 token，在 Orca 里再加 `ORCA.md` 约 500 token；合计约 3k），加上各 skill 和 agent 的一行描述。查看实测值：
 
 ```bash
 claude plugin details dispatch
@@ -214,17 +245,19 @@ skill 的正文只在被调用时才加载。没有 `#L` 标记时，hook 不输
 
 ```
 .claude-plugin/   plugin.json、marketplace.json
-router/           ROUTER.md 路由规则；KB.md、PERSONAL.md、PAGES.md 知识库、个人笔记库和文档站规则（配置了才注入）
+router/           ROUTER.md 路由规则；KB.md、PERSONAL.md、PAGES.md 知识库、个人笔记库和文档站规则（配置了才注入）；ORCA.md 编排规则（在 Orca 里才注入）
 hooks/            hooks.json；session-start.sh 注入规则；prompt-submit.sh 识别 #L0–#L4；Artifact 发布后提示同步到文档站
 bin/              dispatch-verify、dispatch-kb、dispatch-pages，插件启用期间自动加入 PATH
 lib/              markdown_lite.py（笔记渲染）、kbsite.py（知识库同步、笔记页、知识图谱）
 agents/           scout、reviewer、spec-checker、builder
-skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、code-review、test-driven-development、systematic-debugging
+skills/           setup、note、brainstorm、grill-me、grilling、spec-check、spec-page、code-review、parallel、test-driven-development、systematic-debugging
+tests/            脚本和 hook 的测试：`python3 -m unittest discover -s tests`
 ```
 
 ## 依赖
 
 - bash；python3（解析 hook 输入和 `dispatch-kb` 用到；没有 python3 时，hook 退回到文本匹配，知识库和文档站功能不启用）。
+- Orca（可选）：在 Orca 里运行时自动启用并行编排，需要项目是 git 仓库。
 - [OpenSpec](https://github.com/Fission-AI/OpenSpec)（可选，L3 以上用到）：`npm i -g @fission-ai/openspec`，在项目里执行 `openspec init --tools claude`。
 - [Humanizer-zh](https://github.com/op7418/Humanizer-zh)（可选）：`npx skills add https://github.com/op7418/Humanizer-zh.git -g -a claude-code`。装了以后，`dispatch:note` 起草的笔记和发布到文档站的页面正文会先用它润色一遍。
 - [Impeccable](https://github.com/pbakaus/impeccable)（可选）：`npx skills add https://github.com/pbakaus/impeccable -g -a claude-code`。装了以后，L2/L3 改到前端界面时多一次 `audit`，文档站页面发布前多一次 `critique`，都只修 P0/P1。

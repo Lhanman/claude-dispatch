@@ -32,7 +32,7 @@ class PagesTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_tool(self, *args, cwd=None):
-        env = dict(os.environ, DISPATCH_CONFIG=self.config)
+        env = dict(os.environ, DISPATCH_CONFIG=self.config, DISPATCH_ORCA="off")
         r = subprocess.run([sys.executable, TOOL, *args], capture_output=True, text=True, env=env, cwd=cwd)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout

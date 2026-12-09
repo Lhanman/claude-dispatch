@@ -115,7 +115,7 @@ class KbSyncTest(unittest.TestCase):
         return path
 
     def run_tool(self, *args, expect=0):
-        env = dict(os.environ, DISPATCH_CONFIG=self.config)
+        env = dict(os.environ, DISPATCH_CONFIG=self.config, DISPATCH_ORCA="off")
         r = subprocess.run([sys.executable, TOOL, *args], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, expect, r.stdout + r.stderr)
         return r.stdout + r.stderr
@@ -322,7 +322,7 @@ class KbSyncTest(unittest.TestCase):
 
     def test_rebuild_without_notes_does_not_create_an_empty_graph(self):
         r = subprocess.run([sys.executable, TOOL, "rebuild", "--no-push"], capture_output=True, text=True,
-                           env=dict(os.environ, DISPATCH_CONFIG=self.config))
+                           env=dict(os.environ, DISPATCH_CONFIG=self.config, DISPATCH_ORCA="off"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse(os.path.exists(os.path.join(self.repo, "知识图谱.html")))
 

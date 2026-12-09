@@ -20,6 +20,8 @@
   文档/<项目>/<标题>.html    不属于任何项目的放在 文档/其他/
   知识库/<目录>/<笔记>.html  从知识库同步来的笔记，目录结构和知识库一致
   index.html · README.md · catalog.json · kb.json · 知识图谱.html · .github/  自动生成，不要手改
+在 Orca 里运行时，publish 还会把同一份文件发成 Orca 产物（第二个出口），输出里多一行产物链接；
+remove 时一并删除。配置 orca_artifacts=off 或环境变量 DISPATCH_ORCA=off 可以关掉。
 线上网址一律用英文：文档 <站点>/p/<slug>/，笔记 <站点>/kb/<slug>/，图谱 <站点>/graph/。
 部署由 .github/workflows/pages.yml 完成，按 catalog.json 和 kb.json 把中文路径的页面复制成
 英文网址再上线；仓库的 Settings → Pages → Source 需要选 GitHub Actions。
@@ -36,6 +38,7 @@ frontmatter `publish: false` 退出；笔记原文和渲染结果各过一遍敏
   pages_docs_dir=<文档根目录，默认「文档」>  pages_misc=<无项目时的目录，默认「其他」>
   kb_dir=<知识库目录>                  kb_public=<允许公开的顶层目录，逗号分隔>
   kb_exclude=<不参与的顶层目录，逗号分隔>
+  orca_artifacts=off                   在 Orca 里也不发 Orca 产物（默认发）
 
 退出码：0 成功；1 用法或配置错误；3 检查未通过，未发布；4 已提交到本地，但推送失败。
 """
@@ -647,6 +650,55 @@ def commit_and_push(repo, message, push):
     push_head(repo)
 
 
+# ---------- Orca 产物（第二个出口） ----------
+
+OFF = ("off", "false", "0", "no")
+
+
+def orca_cli():
+    """在 Orca 里、且没有关掉时，返回 orca 可执行文件的路径；否则返回 None。"""
+    if os.environ.get("DISPATCH_ORCA", "").lower() in OFF or CFG.get("orca_artifacts", "").lower() in OFF:
+        return None
+    return os.environ.get("ORCA_CLI_COMMAND") or None
+
+
+def orca_artifact(verb, path):
+    """执行 orca artifacts <verb> <文件>。返回 (成功与否, 结果或报错信息)；任何异常都算失败，不向外抛。"""
+    try:
+        r = subprocess.run([orca_cli(), "artifacts", verb, path, "--json"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+        data = json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return False, str(e) or type(e).__name__
+    if data.get("ok"):
+        return True, data.get("result") or {}
+    return False, (data.get("error") or {}).get("message", "") or r.stderr.strip()[-200:]
+
+
+def orca_publish(path):
+    """把文档站里的那份文件同步成 Orca 产物，返回要打印的一行；不在 Orca 里时返回空串。
+
+    同一个文件先 update，没分享过再 share：share 每次都会新建一个产物，直接 share 会越发越多。
+    这是附带的出口，失败只提示，不影响文档站发布的结果和退出码。
+    """
+    if not orca_cli():
+        return ""
+    ok, res = orca_artifact("update", path)
+    if not ok:
+        ok, res = orca_artifact("share", path)
+    if not ok:
+        return f"\n  Orca 产物未更新：{res or '未知错误'}（文档站不受影响）"
+    expires = ((res.get("artifact") or {}).get("expiresAt") or "")[:10]
+    return f"\n  Orca 产物：{res.get('shareUrl', '')}" + (f"（有效期到 {expires}，再次发布会顺延）" if expires else "")
+
+
+def orca_unshare(path):
+    """文件要被移走或删除之前调用：删掉它对应的 Orca 产物。没分享过就什么也不做。"""
+    if not orca_cli():
+        return False
+    return orca_artifact("unshare", path)[0]
+
+
 # ---------- 子命令 ----------
 
 def cmd_check(args):
@@ -705,14 +757,22 @@ def cmd_publish(args):
     with open(dst, "w", encoding="utf-8") as f:
         f.write(wrap(src, entry["description"], rel))
     if old_rel and old_rel != rel and os.path.exists(os.path.join(repo, old_rel)):
+        orca_unshare(os.path.join(repo, old_rel))   # 产物按文件路径记账，换了路径就是另一个产物
         os.remove(os.path.join(repo, old_rel))
         prune_empty(repo, old_rel)
     entry["path"] = rel
     cat["pages"] = others + [entry]
     save_catalog(repo, cat)
     build_index(repo, cat)
-    commit_and_push(repo, f"{'更新' if old else '发布'}：{entry['title']}", push)
-    print(f"✔ {'已更新' if old else '已发布'}：{entry['title']}\n  文件：{rel}\n  网址：{page_url(slug)}\n  目录：{site_url() or repo}/")
+    orca_line = orca_publish(dst)   # 放在推送之前：推送失败会直接退出，这个出口不该跟着丢
+    try:
+        commit_and_push(repo, f"{'更新' if old else '发布'}：{entry['title']}", push)
+    except SystemExit:
+        if orca_line:
+            print(orca_line.strip())
+        raise
+    print(f"✔ {'已更新' if old else '已发布'}：{entry['title']}\n  文件：{rel}\n  网址：{page_url(slug)}\n  目录：{site_url() or repo}/"
+          + orca_line)
 
 
 def row(p):
@@ -761,13 +821,15 @@ def cmd_remove(args):
         fail(f"没有这篇文档：{slug}")
     cat["pages"] = [p for p in cat["pages"] if p["slug"] != slug]
     rel = old.get("path") or legacy_path(slug)
+    unshared = False
     if os.path.exists(os.path.join(repo, rel)):
+        unshared = orca_unshare(os.path.join(repo, rel))
         os.remove(os.path.join(repo, rel))
         prune_empty(repo, rel)
     save_catalog(repo, cat)
     build_index(repo, cat)
     commit_and_push(repo, f"下线：{old['title']}", push)
-    print(f"✔ 已下线：{old['title']}")
+    print(f"✔ 已下线：{old['title']}" + ("\n  Orca 产物已删除" if unshared else ""))
 
 
 def cmd_rebuild(args):
