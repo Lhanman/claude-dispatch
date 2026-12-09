@@ -33,23 +33,10 @@ from datetime import date
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-CONFIG = os.path.expanduser("~/.claude/dispatch/config")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib"))
+from config import load_config  # noqa: E402
+
 SUMMARY_WIDTH = 70
-
-
-def load_config():
-    cfg = {}
-    if os.path.exists(CONFIG):
-        with open(CONFIG, encoding="utf-8") as f:
-            for line in f:
-                m = re.match(r"\s*([a-z_]+)\s*=\s*(.*?)\s*$", line)
-                if m and not line.lstrip().startswith("#"):
-                    cfg[m.group(1)] = m.group(2)
-    if os.environ.get("DISPATCH_KB_DIR"):
-        cfg["kb_dir"] = os.environ["DISPATCH_KB_DIR"]
-    if os.environ.get("DISPATCH_PERSONAL_DIR"):
-        cfg["personal_dir"] = os.environ["DISPATCH_PERSONAL_DIR"]
-    return cfg
 
 
 def fail(msg):
