@@ -15,7 +15,7 @@ L3 的流程长，所以不放在常驻规则里。加载之后照下面的顺�
 2. **写规格**：`/opsx:propose`。proposal.md 开头先用两三句大白话写清要解决什么、打算怎么做、代价或风险是什么，不懂代码的人也能看懂。规格末尾列「审查重点」：至多 5 条需求隐含、却没有测试覆盖的输入或失败模式。
 3. **规格检查**：`dispatch:spec-check`，派 spec-checker 读规格，补缺口。
 4. **审阅页**：`dispatch:spec-page`，生成 HTML 审阅页，用大白话和示意图讲改动与影响范围。
-5. **用户审规格**。批准后 `/clear`，再回来加载本 skill。
+5. **用户审规格**。批准后 `/clear`，再回来加载本 skill。在 Orca 里不用 `/clear`：按 `dispatch:parallel` 的「L3 交接」把第 6 步整个派给一个 worker，主会话留着拷问时的结论，等它回来做合并、终审和收尾。用户想留在当前会话做时，仍然走 `/clear`。
 6. **按任务组执行**：`/opsx:apply`。每个任务组：
    - 按 `dispatch:test-driven-development` 实现，`dispatch-verify` 验证通过。
    - 按 `dispatch:code-review` 审一次，「审查重点」随任务组原文交给 reviewer。
